@@ -63,10 +63,13 @@ Use it to build a picker or a filter rather than writing the names down. The
 words in `gender`, `ethnicity` and `tags` come from closed lists, so a filter
 you build from one call matches the next. `suggestedVoices` lists the voices
 that suit the face, best first, as Voqalize voice ids such as
-`omnivoice/gauri`. It is advice: the avatar never speaks. `languages` lists
-the languages the first voice speaks, default first (`"en"` or `"hi"`). Send one as the `language` of every speech request: without it the
-voice falls back to English, and Hindi text comes out with an
-English accent.
+`omnivoice/emily`. It is advice: the avatar never speaks. `languages` lists
+the languages the first voice speaks, default first, each as a locale:
+`"en-IN"`, `"hi-IN"`, `"es-419"`, `"en-GB"`. Each locale is its own language,
+so `"es-ES"` and `"es-MX"` are two. Send one as the `language` of every speech
+request: without it the voice falls back to its default locale, and Hindi text
+comes out with an English accent. Before 0.8 the list held bare codes (`"en"`,
+`"hi"`); compare by the part before the hyphen if you still match on those.
 
 The gains are optional, from `0` to `2`, and `1` is as authored:
 

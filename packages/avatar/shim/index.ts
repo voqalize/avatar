@@ -4,13 +4,13 @@
  *
  *     import { createAvatar } from "@voqalize/avatar";
  *
- *     const avatar = createAvatar({ mount: el, client: pipecatClient, character: "tara" });
+ *     const avatar = createAvatar({ mount: el, client: pipecatClient, character: "emily" });
  *     // …
  *     avatar.destroy();
  *
  *     const roster = await listCharacters();   // every character, to choose from
  *
- *     const face = preloadAvatar("tara");      // before the call: build it off screen
+ *     const face = preloadAvatar("emily");     // before the call: build it off screen
  *     await face.ready;                        // optional; createAvatar takes it either way
  *     unloadAvatar(face);                      // the visitor left without calling
  *
@@ -55,7 +55,7 @@ export interface AvatarOptions {
   /** The live client the avatar embodies: a `PipecatClient`, or any
    * `AvatarClientLike`. */
   readonly client: AvatarClientLike;
-  /** Which character, by name — `"tara"`, for example. */
+  /** Which character, by name — `"emily"`, for example. */
   readonly character: string;
   /** Mouth movement. */
   readonly mouthGain?: Gain;
@@ -87,12 +87,13 @@ export interface CharacterInfo {
   readonly ethnicity: readonly string[];
   /** Dress, hair, jewellery — how the character presents. */
   readonly tags: readonly string[];
-  /** Voqalize voice ids that suit this face, best first — `"omnivoice/gauri"`,
+  /** Voqalize voice ids that suit this face, best first — `"omnivoice/emily"`,
    *  for example. Advice only: the avatar never speaks. */
   readonly suggestedVoices: readonly string[];
-  /** The languages the first suggested voice speaks, default first: `"en"` or
-   *  `"hi"`. Send one as the `language` of every speech request;
-   *  without it the voice falls back to English. */
+  /** The languages the first suggested voice speaks, default first, each a
+   *  locale: `"en-IN"`, `"hi-IN"`, `"es-419"`. Send one as the `language` of
+   *  every speech request; without it the voice falls back to its default
+   *  locale. Bare codes (`"en"`, `"hi"`) before 0.8. */
   readonly languages: readonly string[];
 }
 

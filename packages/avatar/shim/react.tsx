@@ -3,7 +3,7 @@
  *
  *     import { Avatar } from "@voqalize/avatar/react";
  *
- *     <Avatar client={session.client} character="tara" className="avatar-tile" />
+ *     <Avatar client={session.client} character="emily" className="avatar-tile" />
  *
  * Separate from the main entry so that `createAvatar` costs nothing to a caller
  * who is not on React. Everything but the avatar's own props is forwarded to
