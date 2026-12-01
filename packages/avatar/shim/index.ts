@@ -87,8 +87,10 @@ export interface CharacterInfo {
   readonly ethnicity: readonly string[];
   /** Dress, hair, jewellery — how the character presents. */
   readonly tags: readonly string[];
-  /** Voqalize voice ids that suit this face, best first — `"omnivoice/emily"`,
-   *  for example. Advice only: the avatar never speaks. */
+  /** Voqalize voice ids that suit this face, best first — `"aurivox-1/emily"`,
+   *  for example. Advice only: the avatar never speaks. Before 0.8.1 they read
+   *  `"omnivoice/emily"`: old `omnivoice/<name>` ids still work and redirect to
+   *  the matching Aurivox voice, but may stop working from 15 December 2026. */
   readonly suggestedVoices: readonly string[];
   /** The languages the first suggested voice speaks, default first, each a
    *  locale: `"en-IN"`, `"hi-IN"`, `"es-419"`. Send one as the `language` of

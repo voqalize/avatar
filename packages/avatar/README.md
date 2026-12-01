@@ -63,7 +63,12 @@ Use it to build a picker or a filter rather than writing the names down. The
 words in `gender`, `ethnicity` and `tags` come from closed lists, so a filter
 you build from one call matches the next. `suggestedVoices` lists the voices
 that suit the face, best first, as Voqalize voice ids such as
-`omnivoice/emily`. It is advice: the avatar never speaks. `languages` lists
+`aurivox-1/emily`. It is advice: the avatar never speaks. Voqalize voices now
+come from Aurivox, our in-house speech model, and OmniVoice voice ids are being
+retired: before 0.8.1 this list said `omnivoice/emily`. Old `omnivoice/<name>`
+ids still work and redirect to the matching Aurivox voice, but they may stop
+working from 15 December 2026, so use `aurivox-1/<name>` (or `aurivox/<name>`)
+ids from now on. `languages` lists
 the languages the first voice speaks, default first, each as a locale:
 `"en-IN"`, `"hi-IN"`, `"es-419"`, `"en-GB"`. Each locale is its own language,
 so `"es-ES"` and `"es-MX"` are two. Send one as the `language` of every speech
