@@ -22,9 +22,12 @@
  * character have arrived.
  *
  * A page with a Content-Security-Policy needs `https://cdn.voqalize.com` in
- * `script-src` (the runtime), `connect-src` (the character it fetches) and
- * `img-src` (the camera-off still, where there is no WebGL 2), and nothing
- * else. A policy written for a release before 0.7 names
+ * `script-src` (the runtime), `connect-src` (the WebAssembly and the
+ * character it fetches) and `img-src` (the camera-off still), and
+ * `'wasm-unsafe-eval'` in `script-src`, because the runtime draws the face
+ * with WebAssembly. Without `'wasm-unsafe-eval'` the avatar shows the still
+ * instead of the face, as it does where there is no WebGL 2, and the console
+ * says what to add. Nothing else is needed. A policy written for a release before 0.7 names
  * `avatar.voqalize.com`, the same host under its old name, and keeps working:
  * a runtime the page refuses from one name is imported from the other.
  */

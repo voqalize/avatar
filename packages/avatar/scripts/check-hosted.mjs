@@ -67,12 +67,17 @@ export function twinUrl(url) {
 
 /** Every hosted character file the runtime's text names, as written there. */
 export function namedCharacters(runtimeText) {
-  return [...new Set(runtimeText.match(/characters\/[a-z0-9_-]+\.[0-9a-f]{12}\.(?:glb|webp|json)/g) ?? [])].sort();
+  return [...new Set(runtimeText.match(/characters\/[a-z0-9_-]+(?:\.(?:desktop|phone))?\.[0-9a-f]{12}\.(?:glb|webp|json|vqav)/g) ?? [])].sort();
 }
 
 /** Every chunk a runtime module imports, as written there: beside it, in `runtime/`. */
 export function namedChunks(moduleText) {
   return [...new Set(moduleText.match(/(?<=["']\.\/)chunk\.[A-Z0-9]+\.js(?=["'])/g) ?? [])].sort();
+}
+
+/** The face's wasm the runtime names beside it, in `runtime/`. */
+export function namedWasm(moduleText) {
+  return [...new Set(moduleText.match(/(?<=["']\.\/)avatar\.[0-9a-f]{12}\.wasm(?=["'])/g) ?? [])].sort();
 }
 
 /**
@@ -122,11 +127,12 @@ export async function checkHosted(runtimeUrl, { fetch: get = fetch } = {}) {
       }
     };
     await walk(runtime, runtimeUrl);
+    for (const wasm of namedWasm(runtime)) await ask(new URL(`./${wasm}`, runtimeUrl).href, { cors: true, type: /^application\/wasm/ });
     const glbs = namedCharacters(text);
     if (glbs.length === 0) rows.push({ url: runtimeUrl, ok: false, why: "names no character" });
-    // `../` because the runtime lives in `runtime/` and the GLBs beside it
-    // (scripts/build-runtime.mjs).
-    // A GLB and a mouth chart are both sealed; only the still is served as it is.
+    // `../` because the runtime lives in `runtime/` and the faces beside it
+    // (scripts/build-web.mjs).
+    // A GLB, a mouth chart and a `.vqav` face are sealed; only the still is served as it is.
     for (const glb of glbs) await ask(new URL(`../${glb}`, runtimeUrl).href, { cors: true, sealed: !glb.endsWith(".webp") });
   }
   for (const name of ["LICENSE", "NOTICE"]) await ask(new URL(`/${name}`, runtimeUrl).href, {});
