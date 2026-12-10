@@ -23,7 +23,7 @@ function standIn() {
   (globalThis as unknown as { __shim: Log }).__shim = { mounted: [], destroyed: 0 };
   return `data:text/javascript,/*${generation++}*/export function mount(r){globalThis.__shim.mounted.push(r);` +
     `return {destroy(){globalThis.__shim.destroyed++}}}` +
-    `export function characters(){return [{name:"tara"}]}`;
+    `export function characters(){return [{name:"emily"}]}`;
 }
 
 const mount = {} as HTMLElement;
@@ -46,9 +46,9 @@ describe("the shim", () => {
     pin.url = standIn();
     pin.protocol = 7;
     const { createAvatar } = await fresh();
-    const avatar = createAvatar({ mount, client, character: "tara", mouthGain: 1.5 });
+    const avatar = createAvatar({ mount, client, character: "emily", mouthGain: 1.5 });
     expect(log().mounted).toEqual([]);
-    await vi.waitFor(() => expect(log().mounted).toEqual([{ mount, client, character: "tara", mouthGain: 1.5, protocol: 7 }]));
+    await vi.waitFor(() => expect(log().mounted).toEqual([{ mount, client, character: "emily", mouthGain: 1.5, protocol: 7 }]));
     avatar.destroy();
     expect(log().destroyed).toBe(1);
   });
@@ -56,7 +56,7 @@ describe("the shim", () => {
   it("never mounts an avatar destroyed before the runtime arrived", async () => {
     pin.url = standIn();
     const { createAvatar } = await fresh();
-    createAvatar({ mount, client, character: "tara" }).destroy();
+    createAvatar({ mount, client, character: "emily" }).destroy();
     await flush();
     expect(log().mounted).toEqual([]);
   });
@@ -65,25 +65,25 @@ describe("the shim", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     pin.url = "data:text/javascript,throw new Error('no')";
     const { createAvatar } = await fresh();
-    createAvatar({ mount, client, character: "tara" });
+    createAvatar({ mount, client, character: "emily" });
     await vi.waitFor(() => expect(error).toHaveBeenCalledOnce());
 
     pin.url = standIn();
-    createAvatar({ mount, client, character: "tara" });
+    createAvatar({ mount, client, character: "emily" });
     await vi.waitFor(() => expect(log().mounted).toHaveLength(1));
   });
 
   it("refuses a missing mount, client or character synchronously", async () => {
     const { createAvatar } = await fresh();
-    expect(() => createAvatar({ client, character: "tara" } as never)).toThrow(/mount/);
-    expect(() => createAvatar({ mount, character: "tara" } as never)).toThrow(/client/);
+    expect(() => createAvatar({ client, character: "emily" } as never)).toThrow(/mount/);
+    expect(() => createAvatar({ mount, character: "emily" } as never)).toThrow(/client/);
     expect(() => createAvatar({ mount, client } as never)).toThrow(/character/);
   });
 
   it("lists the runtime's characters, and says so when an old runtime cannot", async () => {
     pin.url = standIn();
     const { listCharacters } = await fresh();
-    expect(await listCharacters()).toEqual([{ name: "tara" }]);
+    expect(await listCharacters()).toEqual([{ name: "emily" }]);
 
     pin.url = `data:text/javascript,/*${generation++}*/export function mount(){}`;
     const { listCharacters: old } = await fresh();
@@ -106,50 +106,50 @@ describe("preloading", () => {
   it("builds once, hands the face to the mount, and then holds nothing", async () => {
     pin.url = preloading();
     const { createAvatar, preloadAvatar, unloadAvatar } = await fresh();
-    const face = preloadAvatar("tara");
-    expect(preloadAvatar("tara")).toBe(face);
-    expect(face.character).toBe("tara");
+    const face = preloadAvatar("emily");
+    expect(preloadAvatar("emily")).toBe(face);
+    expect(face.character).toBe("emily");
     await face.ready;
-    createAvatar({ mount, client, character: "tara" });
-    await vi.waitFor(() => expect(calls()).toContain("mount:tara"));
+    createAvatar({ mount, client, character: "emily" });
+    await vi.waitFor(() => expect(calls()).toContain("mount:emily"));
     unloadAvatar(face);
     await flush();
-    expect(calls()).toEqual(["preload:tara", "mount:tara"]);
-    expect(preloadAvatar("tara")).not.toBe(face);
+    expect(calls()).toEqual(["preload:emily", "mount:emily"]);
+    expect(preloadAvatar("emily")).not.toBe(face);
   });
 
   it("holds one face: another character frees the first", async () => {
     pin.url = preloading();
     const { preloadAvatar, unloadAvatar } = await fresh();
-    const tara = preloadAvatar("tara");
-    await tara.ready;
+    const emily = preloadAvatar("emily");
+    await emily.ready;
     const tess = preloadAvatar("tess");
     await tess.ready;
-    unloadAvatar(tara);
+    unloadAvatar(emily);
     await flush();
-    expect(calls()).toEqual(["preload:tara", "unload:tara", "preload:tess"]);
+    expect(calls()).toEqual(["preload:emily", "unload:emily", "preload:tess"]);
   });
 
   it("frees the face it holds, and builds nothing for one unloaded before the runtime arrived", async () => {
     pin.url = preloading();
     const { preloadAvatar, unloadAvatar } = await fresh();
-    const early = preloadAvatar("tara");
+    const early = preloadAvatar("emily");
     unloadAvatar(early);
     await early.ready;
-    const late = preloadAvatar("tara");
+    const late = preloadAvatar("emily");
     await late.ready;
     unloadAvatar(late);
     unloadAvatar(late);
     await flush();
-    expect(calls()).toEqual(["unload:tara", "preload:tara", "unload:tara"]);
+    expect(calls()).toEqual(["unload:emily", "preload:emily", "unload:emily"]);
   });
 
   it("builds nothing for a character a mount asked for first", async () => {
     pin.url = preloading();
     const { createAvatar, preloadAvatar } = await fresh();
-    createAvatar({ mount, client, character: "tara" });
-    await preloadAvatar("tara").ready;
-    expect(calls()).toEqual(["mount:tara"]);
+    createAvatar({ mount, client, character: "emily" });
+    await preloadAvatar("emily").ready;
+    expect(calls()).toEqual(["mount:emily"]);
   });
 
   it("rejects for no character, and lets the next preload try again", async () => {
@@ -166,16 +166,16 @@ describe("preloading", () => {
   it("resolves against a runtime older than preloading, and one that will not load", async () => {
     pin.url = standIn();
     const { preloadAvatar, createAvatar } = await fresh();
-    await expect(preloadAvatar("tara").ready).resolves.toBeUndefined();
-    createAvatar({ mount, client, character: "tara" });
+    await expect(preloadAvatar("emily").ready).resolves.toBeUndefined();
+    createAvatar({ mount, client, character: "emily" });
     await vi.waitFor(() => expect(log().mounted).toHaveLength(1));
 
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     pin.url = "data:text/javascript,throw new Error('no')";
     const { preloadAvatar: broken } = await fresh();
-    const face = broken("tara");
+    const face = broken("emily");
     await expect(face.ready).resolves.toBeUndefined();
     expect(error).toHaveBeenCalledOnce();
-    expect(broken("tara")).not.toBe(face);
+    expect(broken("emily")).not.toBe(face);
   });
 });

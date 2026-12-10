@@ -33,6 +33,12 @@
  *   node packages/avatar/scripts/check-hosted.mjs              # the pin in shim/pin.ts
  *   node packages/avatar/scripts/check-hosted.mjs --production # ...and it must be cdn.voqalize.com
  *   node packages/avatar/scripts/check-hosted.mjs <runtime-url>
+ *   node packages/avatar/scripts/check-hosted.mjs --android [faces.pin]
+ *
+ * `--android` asks the same of the Android library's pin
+ * (`android/voqalize-avatar/faces.pin`): every face file it names, at
+ * `cdn.voqalize.com/characters/`, 200 and sealed. Its build runs it before
+ * every publish to Maven Central.
  *
  * No dependencies: it runs in the public checkout's release job with nothing
  * installed.
@@ -147,7 +153,32 @@ export async function pinnedRuntime() {
   return url;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+/** Is every file in the Android library's pin served, sealed, from the production host? */
+export async function checkAndroidPin(pinText, { fetch: get = fetch } = {}) {
+  const files = pinText.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+  if (!files.length) return [{ url: "faces.pin", ok: false, why: "names no face" }];
+  return Promise.all(files.map(async (file) => {
+    const url = `${PRODUCTION}/characters/${file}`;
+    try {
+      const r = await get(url, { headers: { Range: "bytes=0-3" } });
+      const head = Buffer.from(await r.arrayBuffer()).subarray(0, 4).toString("latin1");
+      return { url, ok: r.ok && head === "VQAV", why: r.ok ? (head === "VQAV" ? "" : "not sealed") : `HTTP ${r.status}` };
+    } catch (e) {
+      return { url, ok: false, why: e.message };
+    }
+  }));
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv.includes("--android")) {
+  const pin = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? fileURLToPath(new URL("../../../android/voqalize-avatar/faces.pin", import.meta.url));
+  const rows = await checkAndroidPin(await readFile(pin, "utf8"));
+  for (const { url, ok, why } of rows) console.log(`${ok ? "ok  " : "FAIL"}  ${url}${why ? `  (${why})` : ""}`);
+  if (rows.some((r) => !r.ok)) {
+    console.error("\n! not every face the Android library pins is served. Upload the runtime build first; do not publish.");
+    process.exit(1);
+  }
+  console.log("\nevery face the Android library pins is served.");
+} else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const production = args.includes("--production");
   const url = args.find((a) => !a.startsWith("--")) ?? (await pinnedRuntime());
