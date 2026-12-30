@@ -80,7 +80,7 @@ The gains are optional, from `0` to `2`, and `1` is as authored:
 
 - `mouthGain` sets how far the mouth moves.
 - `gestureGain` sets the size of nods and other gestures.
-- `motionGain` sets the amount of idle and speaking motion: the head, trunk and shoulders. Left out, it is `1`, or `0.5` when the reader's system asks for reduced motion.
+- `motionGain` sets the amount of idle and speaking motion: the head, trunk and shoulders.
 
 The client must be connected to a Voqalize session that has the avatar turned on.
 Nothing in the transport changes: the avatar draws in the browser from the
